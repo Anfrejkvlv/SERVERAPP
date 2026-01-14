@@ -132,7 +132,7 @@ public class ServerController {
 
     @GetMapping(path = "/image/{fileName}", produces = IMAGE_PNG_VALUE)
     public byte[] getImage(@PathVariable("fileName") String fileName) throws IOException {
-        return Files.readAllBytes(Paths.get("src/main/resources/image/"+fileName));
+        return Files.readAllBytes(Paths.get("ServerBackend/src/main/resources/image/"+fileName));
     }
 
     @ExceptionHandler({ServerNotFoundException.class})

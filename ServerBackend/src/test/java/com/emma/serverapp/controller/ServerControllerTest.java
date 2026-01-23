@@ -7,17 +7,15 @@ import com.emma.serverapp.repository.ServerRepository;
 import com.emma.serverapp.service.impl.ServerServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+//import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,10 +28,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ServerController.class)
 public class ServerControllerTest {
 
-    @MockBean
+    @MockitoBean // merci d'utilisé MockitoBean en faveur de MockBean qui est déprécié depuis la version 3.4.0 de Spring, Phillip Webb
     private ServerRepository serverRepository;
 
-    @MockBean
+    @MockitoBean
     private ServerServiceImpl serverService;
 
     @Autowired
@@ -45,10 +43,6 @@ public class ServerControllerTest {
     @Test
     void testGetAllServers() throws Exception {
         // arrange
-//        List<Server> servers = Arrays.asList(
-//                new Server(null,"Server1","127.0.0.2","PC","4G", Status.SERVER_UP,"test.png"),
-//                new Server(null,"Server2","127.0.0.3","Printer","2G", Status.SERVER_DOWN,"test.png")
-//        );
         Collection<Server> serverCollection = Arrays.asList(
                 new Server(1L,"Server1","127.0.0.2","PC","4G", Status.SERVER_UP,"test.png"),
                 new Server(2L,"Server2","127.0.0.3","Printer","2G", Status.SERVER_DOWN,"test.png")
@@ -59,7 +53,7 @@ public class ServerControllerTest {
         mockMvc.perform(get("/server/liste").contentType(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$",hasSize(2)))
+                .andExpect(jsonPath("$.data.servers",hasSize(2))) // ajout de $.data.servers pour la taille
                 .andExpect(jsonPath("$.data.servers[0].name").value("Server1"))
                 .andExpect(jsonPath("$.data.servers[1].name").value("Server2"));
 
